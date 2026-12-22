@@ -49,7 +49,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>../../libraries/assimp/include;../../libraries/glad/include;../../libraries/glm/include;../../libraries/half/include;../../libraries/sdl/include;../../libraries/soil2/include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../../libraries/assimp/include;../../libraries/glad/include;../../libraries/glm/include;../../libraries/half/include;../../libraries/imgui;../../libraries/imgui/backends;../../libraries/sdl/include;../../libraries/soil2/include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -66,7 +66,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>../../libraries/assimp/include;../../libraries/glad/include;../../libraries/glm/include;../../libraries/half/include;../../libraries/sdl/include;../../libraries/soil2/include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../../libraries/assimp/include;../../libraries/glad/include;../../libraries/glm/include;../../libraries/half/include;../../libraries/imgui;../../libraries/imgui/backends;../../libraries/sdl/include;../../libraries/soil2/include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -83,6 +83,7 @@
     <ClInclude Include="..\code\Color.hpp" />
     <ClInclude Include="..\code\Color_Buffer.hpp" />
     <ClInclude Include="..\code\Cube.hpp" />
+    <ClInclude Include="..\code\Debug_Panel.hpp" />
     <ClInclude Include="..\code\Mesh.hpp" />
     <ClInclude Include="..\code\opengl-recipes.hpp" />
     <ClInclude Include="..\code\Scene.hpp" />
@@ -92,11 +93,17 @@
     <ClInclude Include="..\code\Terrain.hpp" />
     <ClInclude Include="..\code\Texture_Cube.hpp" />
     <ClInclude Include="..\code\Window.hpp" />
+    <ClInclude Include="..\..\libraries\imgui\imconfig.h" />
+    <ClInclude Include="..\..\libraries\imgui\imgui.h" />
+    <ClInclude Include="..\..\libraries\imgui\imgui_internal.h" />
+    <ClInclude Include="..\..\libraries\imgui\backends\imgui_impl_opengl3.h" />
+    <ClInclude Include="..\..\libraries\imgui\backends\imgui_impl_sdl2.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\code\AssimpMesh.cpp" />
     <ClCompile Include="..\code\Camera.cpp" />
     <ClCompile Include="..\code\Cube.cpp" />
+    <ClCompile Include="..\code\Debug_Panel.cpp" />
     <ClCompile Include="..\code\main.cpp" />
     <ClCompile Include="..\code\opengl-recipes.cpp" />
     <ClCompile Include="..\code\Scene.cpp" />
@@ -104,6 +111,13 @@
     <ClCompile Include="..\code\Terrain.cpp" />
     <ClCompile Include="..\code\Texture_Cube.cpp" />
     <ClCompile Include="..\code\Window.cpp" />
+    <ClCompile Include="..\..\libraries\imgui\imgui.cpp" />
+    <ClCompile Include="..\..\libraries\imgui\imgui_demo.cpp" />
+    <ClCompile Include="..\..\libraries\imgui\imgui_draw.cpp" />
+    <ClCompile Include="..\..\libraries\imgui\imgui_tables.cpp" />
+    <ClCompile Include="..\..\libraries\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="..\..\libraries\imgui\backends\imgui_impl_opengl3.cpp" />
+    <ClCompile Include="..\..\libraries\imgui\backends\imgui_impl_sdl2.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

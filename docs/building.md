@@ -26,6 +26,7 @@ The project files already point at the vendored dependencies with relative paths
 
 ```text
 Include:  ../../libraries/{assimp,glad,glm,half,sdl,soil2}/include
+          ../../libraries/imgui  ../../libraries/imgui/backends          ← project 02 only
 Lib:      ../../libraries/assimp/lib/windows/visual-studio-2022/static-x64
           ../../libraries/glad/lib/windows/visual-studio-2022/static-x64
           ../../libraries/sdl/lib/windows/visual-studio-2022/static-x64
@@ -34,6 +35,8 @@ Link:     SDL2-static(d).lib  SDL2main(d).lib  gladd.lib  opengl32.lib
           imm32.lib setupapi.lib version.lib winmm.lib
           assimp-vc143-mt(d).lib  zlibstatic(d).lib  soil2(-debug).lib   ← project 02 only
 ```
+
+Dear ImGui is the only dependency compiled from source: its `.cpp` files are part of project 02, in the `ImGui` filter.
 
 ## Working directory and assets
 

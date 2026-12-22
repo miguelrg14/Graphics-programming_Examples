@@ -74,6 +74,12 @@ classDiagram
         render()
     }
     class Color_Buffer~COLOR~
+    class Debug_Panel {
+        set_mouse_captured(captured)
+        process_event(event)
+        is_typing()
+        render(scene)
+    }
 
     Scene *-- Camera
     Scene *-- Skybox
@@ -85,6 +91,8 @@ classDiagram
     Mesh <|-- Cube
     Skybox *-- Texture_Cube
     Texture_Cube ..> Color_Buffer : loads faces into
+    Debug_Panel ..> Scene : edits settings
+    Debug_Panel ..> Window
 ```
 
 ### Module reference
@@ -95,6 +103,7 @@ classDiagram
 | `Window.hpp/.cpp` | SDL2 window and OpenGL 3.3 Core context, GLAD initialisation, VSync, buffer swap. Move-only RAII type. |
 | `Scene.hpp/.cpp` | Owns every renderable and the shader programs. Builds the framebuffer, loads assets, animates the scene-graph nodes, uploads the light, material and fog settings every frame, and runs the frame pipeline. |
 | `Scene_Settings.hpp` | Plain structs with the values that can change at runtime (light, material, fog) and their defaults. |
+| `Debug_Panel.hpp/.cpp` | Dear ImGui panel drawn over the final image. Owns the ImGui context and its SDL2 and OpenGL 3 backends, and edits `Scene::settings`. |
 | `Camera.hpp/.cpp` | FPS camera. `yaw`/`pitch` define a front vector, the view matrix comes from `glm::lookAt`, and the projection is `glm::perspective` (FOV 90°, near 0.1, far 1000). Pitch is clamped to ±89°. |
 | `SceneNode.hpp` | Scene graph node. `draw()` computes `global = parent × local`, uploads `model_view_matrix` and `normal_matrix`, draws its meshes and recurses into its children. |
 | `Mesh.hpp` | Abstract "drawable" interface. The node uploads the matrices; a mesh only binds its texture and draws. |
@@ -123,7 +132,8 @@ flowchart TD
         H --> I["Sepia tone (P key)"]
     end
     F --> G
-    I --> J[swap_buffers]
+    I --> K["Settings panel<br/>Dear ImGui"]
+    K --> J[swap_buffers]
 ```
 
 By default the framebuffer is **256×256** and stretched to the window with linear filtering, which gives the output its low-res, retro look. Press **R** to switch it to the window resolution: the colour texture and the depth buffer are re-allocated and stay attached to the framebuffer.
@@ -220,13 +230,29 @@ Each call creates an `AssimpMesh`, wraps it in a `SceneNode` with the given loca
 
 ---
 
+## Settings panel
+
+The panel is drawn after the post-process, at window resolution, so neither the sepia filter nor the 256×256 framebuffer affects it.
+
+| Section | Controls |
+|---|---|
+| Header | Average frame rate and frame time |
+| Light | Position, colour, ambient, diffuse and specular intensity, shininess |
+| Fog | Start and end distance, colour |
+
+Press `Esc` to release the mouse and use it; press `Esc` again to go back to the camera. While the camera has the mouse, the panel stays visible but ignores it. `Ctrl` + click (or a double click on a drag field) lets you type a value; the keys then go only to the panel.
+
+The layout is not saved: `imgui.ini` is disabled.
+
+---
+
 ## Input
 
 `main.cpp` enables SDL relative mouse mode at startup.
 
 - `SDL_MOUSEMOTION`: `xrel`/`yrel` × `mouseSensitivity (0.1)` go to yaw/pitch
 - `SDL_GetKeyboardState`: WASD moves along the camera's forward and right vectors at `movementSpeed = 5` units/s, scaled by the real frame time
-- `Esc`: toggles relative mouse mode and stops mouse-look
+- `Esc`: toggles relative mouse mode, which switches between mouse-look and the settings panel
 - `P`: sepia post-process on/off
 - `R`: framebuffer resolution 256×256 / native
 - Key repeats are ignored, so holding a key toggles it only once

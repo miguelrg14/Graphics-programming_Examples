@@ -86,6 +86,9 @@ namespace udit
 
     public:
 
+        SDL_Window  * get_handle  () const { return window_handle;  }
+        SDL_GLContext get_context () const { return opengl_context; }
+
         void swap_buffers ();
 
     };

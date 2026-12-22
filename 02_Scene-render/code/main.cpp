@@ -2,9 +2,11 @@
 // This code is in the public domain
 // Miguel Rodriguez Gallego
 
+#include "Debug_Panel.hpp"
 #include "Scene.hpp"
 #include "Window.hpp"
 
+using udit::Debug_Panel;
 using udit::Scene;
 using udit::Window;
 
@@ -25,12 +27,15 @@ int main(int, char* [])
 
     Scene scene(viewport_width, viewport_height);
 
+    Debug_Panel panel(window);
+
     bool exit = false;
     int  mouse_x = 0;
     int  mouse_y = 0;
 
     bool camera_active = true;  // FPS camera mode on at startup
     SDL_SetRelativeMouseMode(SDL_TRUE);
+    panel.set_mouse_captured(true);
 
     // High-resolution timer used to measure the time between frames:
     const  double counter_frequency = double(SDL_GetPerformanceFrequency());
@@ -44,6 +49,8 @@ int main(int, char* [])
 
         while (SDL_PollEvent(&event) > 0)
         {
+            panel.process_event(event);
+
             switch (event.type)
             {
             case SDL_MOUSEMOTION:
@@ -62,12 +69,14 @@ int main(int, char* [])
 
             case SDL_KEYDOWN:
                 if (event.key.repeat) break;        // Holding a key must not toggle it again and again
+                if (panel.is_typing()) break;       // The key belongs to a text field of the panel
 
                 switch (event.key.keysym.sym) 
                 {
                 case SDLK_ESCAPE:
                     camera_active = !camera_active; // Toggle mode
                     SDL_SetRelativeMouseMode(camera_active ? SDL_TRUE : SDL_FALSE);
+                    panel.set_mouse_captured(camera_active);
                     break;
 
                 case SDLK_p:
@@ -101,13 +110,19 @@ int main(int, char* [])
         // Read the current keyboard state
         const Uint8* keystate = SDL_GetKeyboardState(NULL);
 
-        scene.camera.process_keyboard(keystate, delta_time);
+        if (!panel.is_typing())
+        {
+            scene.camera.process_keyboard(keystate, delta_time);
+        }
 
         // Update the scene:
         scene.update(delta_time);
 
         // Render the scene:
         scene.render();
+
+        // Draw the settings panel on top:
+        panel.render(scene);
 
         // Present the frame:
         window.swap_buffers();

@@ -40,6 +40,7 @@ The repository has two Visual Studio solutions that show the progression from ha
 - **Transparency** with `GL_BLEND` and depth writes disabled for the transparent pass.
 - **Render-to-texture post-processing**: the scene is drawn into an off-screen framebuffer (colour texture + depth renderbuffer), then drawn to the window on a fullscreen quad with a sepia filter. At runtime, `P` toggles the filter and `R` switches between a 256×256 retro look and the native resolution.
 - **Frame-rate independent** camera and animation, driven by the real frame time.
+- **Settings panel** made with Dear ImGui: frame rate, light and fog, edited while the scene runs.
 
 ---
 
@@ -52,9 +53,10 @@ The repository has two Visual Studio solutions that show the progression from ha
 | [GLM](https://github.com/g-truc/glm) | Vectors, matrices, transforms |
 | [Assimp](https://github.com/assimp/assimp) | 3D model import (`.obj`) |
 | [SOIL2](https://github.com/SpartanJ/SOIL2) | Image and texture loading |
+| [Dear ImGui](https://github.com/ocornut/imgui) | Runtime settings panel |
 | [half](https://half.sourceforge.net/) | 16-bit floats for compact terrain vertex data |
 
-All dependencies are **included in [`libraries/`](libraries/)** as headers and prebuilt static libraries for **Windows x64 / MSVC v143**, so there's nothing to install.
+All dependencies are **included in [`libraries/`](libraries/)** as headers and prebuilt static libraries for **Windows x64 / MSVC v143** (Dear ImGui as source code, built with the project), so there's nothing to install.
 
 ---
 
@@ -81,7 +83,7 @@ See **[docs/building.md](docs/building.md)** for full details and troubleshootin
 | `W` / `S` | Move forward / backward |
 | `A` / `D` | Strafe left / right |
 | Mouse | Look around |
-| `Esc` | Toggle camera mode (releases or captures the mouse) |
+| `Esc` | Toggle camera mode (releases or captures the mouse). With the mouse released, use the settings panel |
 | `P` | Sepia post-process on / off |
 | `R` | Framebuffer resolution: 256×256 retro / native |
 | Close window | Exit |
@@ -100,7 +102,7 @@ VS_3D-Renderer/
 │   ├── code/          # Renderer sources (see docs/02-scene-render.md)
 │   ├── documents/     # Original assignment documentation
 │   └── project/       # Visual Studio solution and project
-├── libraries/         # Vendored third-party headers + prebuilt static libs
+├── libraries/         # Vendored third-party headers, static libs and ImGui sources
 └── docs/              # Technical documentation
 ```
 
