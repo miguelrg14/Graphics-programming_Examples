@@ -113,7 +113,7 @@ int main(int, char* [])
         window.swap_buffers();
     } while (not exit);
 
-    SDL_Quit();
-
+    // SDL is shut down by ~Window, which runs last. Calling SDL_Quit here would destroy
+    // the window before the scene could release its GPU resources.
     return 0;
 }
