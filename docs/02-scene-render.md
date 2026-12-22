@@ -21,6 +21,7 @@ classDiagram
     class Scene {
         Camera camera
         Skybox skybox
+        Scene_Settings settings
         Terrain terrain
         unique_ptr~SceneNode~ rootNode
         unique_ptr~SceneNode~ transparentRoot
@@ -32,8 +33,9 @@ classDiagram
         -build_framebuffer()
         -resize_framebuffer(w, h)
         -load_mesh(obj, texture, transform)
-        -configure_light(program)
-        -configure_material(program)
+        -upload_light(view)
+        -upload_material()
+        -upload_fog()
     }
     class Camera {
         yaw, pitch, fov
@@ -91,7 +93,8 @@ classDiagram
 |---|---|
 | `main.cpp` | Creates the `Window` and `Scene`, runs the event loop, forwards mouse and keyboard input to the camera and the post-processing toggles. Measures the real frame time with `SDL_GetPerformanceCounter` (clamped to 0.1 s). |
 | `Window.hpp/.cpp` | SDL2 window and OpenGL 3.3 Core context, GLAD initialisation, VSync, buffer swap. Move-only RAII type. |
-| `Scene.hpp/.cpp` | Owns every renderable and the shader programs. Builds the framebuffer, loads assets, animates the scene-graph nodes, sets lighting and fog uniforms, and runs the frame pipeline. |
+| `Scene.hpp/.cpp` | Owns every renderable and the shader programs. Builds the framebuffer, loads assets, animates the scene-graph nodes, uploads the light, material and fog settings every frame, and runs the frame pipeline. |
+| `Scene_Settings.hpp` | Plain structs with the values that can change at runtime (light, material, fog) and their defaults. |
 | `Camera.hpp/.cpp` | FPS camera. `yaw`/`pitch` define a front vector, the view matrix comes from `glm::lookAt`, and the projection is `glm::perspective` (FOV 90°, near 0.1, far 1000). Pitch is clamped to ±89°. |
 | `SceneNode.hpp` | Scene graph node. `draw()` computes `global = parent × local`, uploads `model_view_matrix` and `normal_matrix`, draws its meshes and recurses into its children. |
 | `Mesh.hpp` | Abstract "drawable" interface. The node uploads the matrices; a mesh only binds its texture and draws. |
@@ -160,9 +163,11 @@ Lighting is evaluated **for every pixel**, so highlights are smooth instead of f
 
 **Lighting and fog uniforms**
 
-| Uniform | Value |
+The values come from `Scene::settings` (`Scene_Settings.hpp`) and are uploaded every frame, so changing them at runtime takes effect at once.
+
+| Uniform | Default value |
 |---|---|
-| `light.position` | `light_world_position = (10, 20, 10)` in world space, multiplied by the view matrix every frame, so the light stays fixed in the world |
+| `light.position` | `settings.light.position = (10, 20, 10)` in world space, multiplied by the view matrix every frame, so the light stays fixed in the world |
 | `light.color` | `(1, 1, 1)` |
 | `ambient_intensity` / `diffuse_intensity` | `0.2` / `0.8` |
 | `specular_intensity` / `shininess` / `specular_color` | `1.0` / `32` / white |

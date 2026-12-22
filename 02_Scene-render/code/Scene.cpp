@@ -280,27 +280,26 @@ namespace udit
         model_view_matrix_id = glGetUniformLocation(program_id, "model_view_matrix");
         projection_matrix_id = glGetUniformLocation(program_id, "projection_matrix");
             normal_matrix_id = glGetUniformLocation(program_id, "normal_matrix"    );
-           material_color_id = glGetUniformLocation(program_id, "material_color"   );
-           light_position_id = glGetUniformLocation(program_id, "light.position"   );
+        // Light
+            light_position_id = glGetUniformLocation(program_id, "light.position"    );
+               light_color_id = glGetUniformLocation(program_id, "light.color"       );
+         ambient_intensity_id = glGetUniformLocation(program_id, "ambient_intensity" );
+         diffuse_intensity_id = glGetUniformLocation(program_id, "diffuse_intensity" );
+        specular_intensity_id = glGetUniformLocation(program_id, "specular_intensity");
+        // Material
+            material_color_id = glGetUniformLocation(program_id, "material_color"    );
+            specular_color_id = glGetUniformLocation(program_id, "specular_color"    );
+                 shininess_id = glGetUniformLocation(program_id, "shininess"         );
+        // Fog
+                  fog_near_id = glGetUniformLocation(program_id, "fog_near"          );
+                   fog_far_id = glGetUniformLocation(program_id, "fog_far"           );
+                 fog_color_id = glGetUniformLocation(program_id, "fog_color"         );
         // Terrain
         // Post-processing
         effect_enabled_id = glGetUniformLocation(effect_program_id, "effect_enabled");
         // Terrain
         terrain_projection_matrix_id = glGetUniformLocation(terrain_program_id, "projection_matrix");
         terrain_model_view_matrix_id = glGetUniformLocation(terrain_program_id, "model_view_matrix");
-
-        /// Fog
-        // Fog settings:
-        GLint  fog_near = glGetUniformLocation(program_id, "fog_near" );
-        GLint   fog_far = glGetUniformLocation(program_id, "fog_far"  );
-        GLint fog_color = glGetUniformLocation(program_id, "fog_color");
-
-        glUniform1f( fog_near, 30.0f);   // Where the fog starts
-        glUniform1f(  fog_far, 50.0f);   // Where the fog is complete
-        glUniform3f(fog_color, 0.8f, 0.8f, 0.9f);
-
-        configure_material(program_id);
-           configure_light(program_id);
 
         // Basic render state:
         glEnable(GL_CULL_FACE);
@@ -431,10 +430,9 @@ namespace udit
 
         glUniformMatrix4fv(projection_matrix_id, 1, GL_FALSE, glm::value_ptr(camera_projection));
 
-        // The light is fixed in the world; the shader works in eye space, so it is
-        // moved into eye space with the current view matrix:
-        glm::vec4 light_view_position = view * light_world_position;
-        glUniform4fv(light_position_id, 1, glm::value_ptr(light_view_position));
+        upload_light(view);
+        upload_material();
+        upload_fog();
 
         rootNode->draw(view, program_id);
 
@@ -655,29 +653,37 @@ namespace udit
         rootNode->addChild(std::move(node));
     }
 
-    void Scene::configure_material(GLuint program_id)
+    void Scene::upload_light(const glm::mat4 & view)
     {
-        GLint material_color = glGetUniformLocation(program_id, "material_color");
+        const Light_Settings & light = settings.light;
 
-        glUniform3f(material_color, 1.f, 1.f, 1.f);
+        // The light is fixed in the world; the shader works in eye space, so it is
+        // moved into eye space with the current view matrix:
+        const glm::vec4 light_view_position = view * glm::vec4(light.position, 1.f);
+
+        glUniform4fv(light_position_id    , 1, glm::value_ptr(light_view_position));
+        glUniform3fv(light_color_id       , 1, glm::value_ptr(light.color));
+        glUniform1f (ambient_intensity_id , light.ambient_intensity );
+        glUniform1f (diffuse_intensity_id , light.diffuse_intensity );
+        glUniform1f (specular_intensity_id, light.specular_intensity);
     }
 
-    void Scene::configure_light(GLuint program_id)
+    void Scene::upload_material()
     {
-        GLint       light_color = glGetUniformLocation(program_id, "light.color"       );
-        GLint ambient_intensity = glGetUniformLocation(program_id, "ambient_intensity" );
-        GLint diffuse_intensity = glGetUniformLocation(program_id, "diffuse_intensity" );
-        GLint      spec_int_loc = glGetUniformLocation(program_id, "specular_intensity");
-        GLint     shininess_loc = glGetUniformLocation(program_id, "shininess"         );
-        GLint    spec_color_loc = glGetUniformLocation(program_id, "specular_color"    );
+        const Material_Settings & material = settings.material;
 
-        glUniform3f(light_color      , 1.0f, 1.f, 1.f        );
-        glUniform1f(ambient_intensity, 0.2f                  );
-        glUniform1f(diffuse_intensity, 0.8f                  );
-        glUniform1f(spec_int_loc     , 1.0f                  ); // highlight strength
-        glUniform1f(shininess_loc    , 32.0f                 ); // material shininess
-        glUniform3f(spec_color_loc   , 1.0f, 1.0f, 1.0f      ); // highlight colour (white)
+        glUniform3fv(material_color_id, 1, glm::value_ptr(material.color));
+        glUniform3fv(specular_color_id, 1, glm::value_ptr(material.specular_color));
+        glUniform1f (shininess_id     , material.shininess);
+    }
+
+    void Scene::upload_fog()
+    {
+        const Fog_Settings & fog = settings.fog;
+
+        glUniform1f (fog_near_id , fog.start);
+        glUniform1f (fog_far_id  , fog.end  );
+        glUniform3fv(fog_color_id, 1, glm::value_ptr(fog.color));
     }
 
 }
-

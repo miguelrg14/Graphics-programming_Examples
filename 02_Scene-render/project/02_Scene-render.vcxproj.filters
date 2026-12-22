@@ -42,6 +42,9 @@
     <ClInclude Include="..\code\Scene.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\code\Scene_Settings.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\code\Color.hpp">
       <Filter>Header Files\Other</Filter>
     </ClInclude>

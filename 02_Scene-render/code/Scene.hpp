@@ -16,6 +16,7 @@
 #include "Terrain.hpp"
 
 #include "SceneNode.hpp"
+#include "Scene_Settings.hpp"
 
 namespace udit
 {
@@ -53,8 +54,17 @@ namespace udit
         GLint           model_view_matrix_id = -1;
         GLint           projection_matrix_id = -1;
         GLint               normal_matrix_id = -1;
-        GLint              material_color_id = -1;
         GLint              light_position_id = -1;
+        GLint                 light_color_id = -1;
+        GLint           ambient_intensity_id = -1;
+        GLint           diffuse_intensity_id = -1;
+        GLint          specular_intensity_id = -1;
+        GLint              material_color_id = -1;
+        GLint              specular_color_id = -1;
+        GLint                   shininess_id = -1;
+        GLint                    fog_near_id = -1;
+        GLint                     fog_far_id = -1;
+        GLint                   fog_color_id = -1;
         GLint              effect_enabled_id = -1;
         GLint   terrain_projection_matrix_id = -1;
         GLint   terrain_model_view_matrix_id = -1;
@@ -73,9 +83,6 @@ namespace udit
 
         float angle;
 
-        /// Lighting: a point light fixed in world space, above and to the side of the scene
-        glm::vec4 light_world_position { 10.f, 20.f, 10.f, 1.f };
-
         /// Post-processing
         GLuint           framebuffer_id = 0;
         GLuint           depthbuffer_id = 0;
@@ -91,6 +98,9 @@ namespace udit
         /// Camera
         Camera camera;
         Skybox skybox;
+
+        /// Light, material and fog values, uploaded every frame
+        Scene_Settings settings;
 
         Scene(unsigned width, unsigned height);
         ~Scene();
@@ -119,7 +129,9 @@ namespace udit
             const glm::mat4& localTransform = glm::mat4(1.0f)
         );
 
-        void   configure_material(GLuint program_id);
-        void   configure_light(GLuint program_id);
+        /// These upload the current settings. The main program must be in use:
+        void   upload_light(const glm::mat4 & view);
+        void   upload_material();
+        void   upload_fog();
     };
 }

@@ -87,6 +87,7 @@
     <ClInclude Include="..\code\opengl-recipes.hpp" />
     <ClInclude Include="..\code\Scene.hpp" />
     <ClInclude Include="..\code\SceneNode.hpp" />
+    <ClInclude Include="..\code\Scene_Settings.hpp" />
     <ClInclude Include="..\code\Skybox.hpp" />
     <ClInclude Include="..\code\Terrain.hpp" />
     <ClInclude Include="..\code\Texture_Cube.hpp" />
